@@ -19,7 +19,7 @@ vi.mock("../api", () => ({Svc: svc, Desktop: desktop}));
 vi.mock("../lib/capture", () => capture);
 
 const draft: InvoiceDTO = {
-    id: "", provider: "Dr. med. Anna Muster", payee: "PVS Beispiel eG", iban: "DE89370400440532013000", reference: "2026-004711",
+    id: "", provider: "Dr. med. Anna Muster", payee: "PVS Beispiel eG", iban: "DE89370400440532013000", reference: "2026-004711", person: "",
     category: "arzt", invoiceDate: "2026-03-14", serviceFrom: "2026-03-03", serviceTo: "2026-03-05", serviceYear: 0,
     amount: "286.40", due: "", paid: noMark, claims: [], attachments: [], note: "",
 };

@@ -240,7 +240,7 @@ func score(l Line, inv *model.Invoice, s *model.Settings, payerID string, aliase
 		reasons = append(reasons, "eingereicht, noch offen")
 	}
 	if l.Billed > 0 && l.Refund > 0 {
-		want := s.ShareOf(payerID, inv.ServiceDate())
+		want := s.ShareOfPerson(payerID, inv.ServiceDate(), inv.Person)
 		if c.Rate != nil {
 			want = *c.Rate
 		}

@@ -4,7 +4,7 @@ import {aiReading} from "../test/fixtures";
 import {alternativeText, applyReading, fillEmpty} from "./prefill";
 
 const m = {done: false, date: "", note: ""};
-const blank: InvoiceDTO = {id: "", provider: "", payee: "", iban: "", reference: "", category: "", invoiceDate: "", serviceFrom: "",
+const blank: InvoiceDTO = {id: "", provider: "", payee: "", iban: "", reference: "", person: "", category: "", invoiceDate: "", serviceFrom: "",
     serviceTo: "", serviceYear: 0, amount: "", due: "", paid: m, claims: [], attachments: [], note: ""};
 const found: InvoiceDTO = {...blank, provider: "Donau-Apotheke", category: "apotheke", invoiceDate: "2026-01-02", amount: "27.21",
     reference: "R-1", paid: {done: true, date: "2026-01-02", note: ""}};

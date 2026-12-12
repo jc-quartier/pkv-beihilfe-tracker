@@ -130,3 +130,24 @@ func TestNewID(t *testing.T) {
 		t.Errorf("ids %q %q", a, b)
 	}
 }
+
+// Der Satz der Person geht vor; ohne Person oder ohne eigenen Satz gilt der
+// Zeitraum.
+func TestShareOfPerson(t *testing.T) {
+	s := Settings{
+		Coverage: []CoveragePeriod{{From: d("2024-01-01"), Shares: []Share{{PayerID: "bh", Rate: money.Percent(70)}}}},
+		Personen: []Person{{Name: "Kind", Shares: map[string]money.Rate{"bh": money.Percent(80)}}},
+	}
+	if got := s.ShareOfPerson("bh", d("2026-05-01"), "Kind"); got != money.Percent(80) {
+		t.Errorf("Person: %v", got)
+	}
+	if got := s.ShareOfPerson("bh", d("2026-05-01"), "Erwachsen"); got != money.Percent(70) {
+		t.Errorf("ohne Person: %v", got)
+	}
+	if got := s.ShareOfPerson("bh", d("2026-05-01"), ""); got != money.Percent(70) {
+		t.Errorf("leer: %v", got)
+	}
+	if got := s.ShareOfPerson("pkv", d("2026-05-01"), "Kind"); got != 0 {
+		t.Errorf("unbekannter Träger: %v", got)
+	}
+}

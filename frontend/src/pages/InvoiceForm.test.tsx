@@ -23,7 +23,7 @@ function claim(payerId: string) {
 }
 
 const blank: InvoiceDTO = {
-    id: "", provider: "", payee: "", iban: "", reference: "", category: "", invoiceDate: "2026-11-02", serviceFrom: "",
+    id: "", provider: "", payee: "", iban: "", reference: "", person: "", category: "", invoiceDate: "2026-11-02", serviceFrom: "",
     serviceTo: "", serviceYear: 0, amount: "0.00", due: "", paid: noMark, claims: [claim("bh"), claim("pkv")],
     attachments: [], note: "",
 };

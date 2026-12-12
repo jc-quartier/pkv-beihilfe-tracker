@@ -55,6 +55,7 @@ type InvoiceDTO struct {
 	Payee       string     `json:"payee"`
 	IBAN        string     `json:"iban"`
 	Reference   string     `json:"reference"`
+	Person      string     `json:"person"`
 	Category    string     `json:"category"`
 	InvoiceDate string     `json:"invoiceDate"`
 	ServiceFrom string     `json:"serviceFrom"`
@@ -109,6 +110,7 @@ type InvoiceRowDTO struct {
 	Provider    string         `json:"provider"`
 	Category    string         `json:"category"`
 	Reference   string         `json:"reference"`
+	Person      string         `json:"person"`
 	InvoiceDate string         `json:"invoiceDate"`
 	ServiceDate string         `json:"serviceDate"`
 	Year        int            `json:"year"`
@@ -162,7 +164,7 @@ func invoiceDTO(s *model.Settings, inv *model.Invoice) InvoiceDTO {
 		Category: string(inv.Category), InvoiceDate: inv.InvoiceDate.String(), ServiceFrom: inv.ServiceFrom.String(),
 		ServiceTo: inv.ServiceTo.String(), ServiceYear: inv.ServiceYearOverride, Amount: inv.Amount.String(),
 		Due: inv.Due.String(), Paid: markDTO(inv.Paid), Attachments: append([]string{}, inv.Attachments...),
-		Note: inv.Note, Claims: []ClaimDTO{},
+		Note: inv.Note, Person: inv.Person, Claims: []ClaimDTO{},
 	}
 	for _, id := range inv.PayerIDs(s) {
 		c := inv.Claims[id]
@@ -183,7 +185,7 @@ func invoiceDTO(s *model.Settings, inv *model.Invoice) InvoiceDTO {
 
 func rowDTO(inv *model.Invoice, v calc.InvoiceView) InvoiceRowDTO {
 	r := InvoiceRowDTO{
-		ID: inv.ID, Provider: inv.Provider, Category: string(inv.Category), Reference: inv.Reference,
+		ID: inv.ID, Provider: inv.Provider, Person: inv.Person, Category: string(inv.Category), Reference: inv.Reference,
 		InvoiceDate: inv.InvoiceDate.String(), ServiceDate: v.ServiceDate.String(), Year: v.Year,
 		Amount: inv.Amount.String(), Paid: markDTO(inv.Paid), Due: inv.Due.String(), Expected: v.Expected.String(),
 		Actual: v.Actual.String(), OwnShare: v.OwnShare.String(), Settled: v.Settled, Note: inv.Note,
@@ -279,6 +281,7 @@ func fromDTO(d InvoiceDTO, s *model.Settings, newID func() string) (model.Invoic
 		ID: d.ID, Provider: strings.TrimSpace(d.Provider), Payee: strings.TrimSpace(d.Payee),
 		IBAN: strings.ToUpper(strings.ReplaceAll(d.IBAN, " ", "")), Reference: strings.TrimSpace(d.Reference),
 		Category: model.Category(d.Category), ServiceYearOverride: d.ServiceYear, Note: strings.TrimSpace(d.Note),
+		Person:      strings.TrimSpace(d.Person),
 		Attachments: d.Attachments, Claims: map[string]model.Claim{},
 	}
 	if len(inv.Attachments) == 0 {
