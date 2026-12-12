@@ -74,6 +74,8 @@ export default function Settings() {
     const years = s.years ?? [];
 
     const setPayer = (i: number, patch: Partial<PayerDTO>) => setS({...s, payers: payers.map((p, j) => (j === i ? {...p, ...patch} : p))});
+    const setPerson = (i: number, teil: Partial<NonNullable<SettingsDTO["personen"]>[number]>) => setS({...s, personen: (s.personen ?? []).map((p, j) => j === i ? {...p, ...teil} : p)})
+
     const setStamm = (teil: Partial<SettingsDTO["pflegeStamm"]>) => setS({...s, pflegeStamm: {...s.pflegeStamm, ...teil}});
 
     const addPayer = (kind: "beihilfe" | "pkv") => setS({...s, payers: [...payers, {id: newPayerID(kind, payers), kind,
@@ -179,6 +181,22 @@ export default function Settings() {
                     </div>
                 )}
 
+                <h2>Behandelte Personen</h2>
+                <p className="muted small">Je Person der Bemessungssatz. Fehlt eine Person, gelten die Anteile der Zeiträume unten.</p>
+                <table>
+                    <thead><tr><th>Name</th><th>Beihilfe %</th><th>PKV %</th><th/></tr></thead>
+                    <tbody>
+                    {(s.personen ?? []).map((pers, i) => (
+                        <tr key={i}>
+                            <td><input aria-label="Person" value={pers.name} onChange={e => setPerson(i, {name: e.target.value})}/></td>
+                            <td><input aria-label="Beihilfe" value={pers.beihilfe} onChange={e => setPerson(i, {beihilfe: e.target.value})}/></td>
+                            <td><input aria-label="PKV" value={pers.pkv} onChange={e => setPerson(i, {pkv: e.target.value})}/></td>
+                            <td><button className="link" onClick={() => setS({...s, personen: (s.personen ?? []).filter((_, j) => j !== i)})}>entfernen</button></td>
+                        </tr>
+                    ))}
+                    </tbody>
+                </table>
+                <button onClick={() => setS({...s, personen: [...(s.personen ?? []), {name: "", beihilfe: "", pkv: ""}]})}>+ Person</button>
                 <h2>Kostenträger</h2>
                 <p className="muted small">Beihilfestellen und private Krankenversicherungen. Frist und Mindestbetrag unterscheiden sich je nach Land – Bund (BBhV): 3 Jahre nach Rechnungsdatum, mehr als 200 € pro Antrag.</p>
                 <table>

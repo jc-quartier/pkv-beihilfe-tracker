@@ -125,7 +125,7 @@ func claimView(s *model.Settings, inv *model.Invoice, payerID string, today civi
 	c := inv.Claims[payerID]
 	cv := ClaimView{
 		PayerID: p.ID, PayerName: p.Name, Kind: p.Kind,
-		Rate: s.ShareOf(payerID, inv.ServiceDate()), Eligible: inv.Amount,
+		Rate: s.ShareOfPerson(payerID, inv.ServiceDate(), inv.Person), Eligible: inv.Amount,
 		Submitted: c.Submitted, Refunded: c.Refunded, Clarify: c.Clarify,
 		KeepsPremiumRefund: c.KeepsPremiumRefund,
 	}

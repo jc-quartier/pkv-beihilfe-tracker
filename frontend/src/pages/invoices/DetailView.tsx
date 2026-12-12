@@ -64,6 +64,7 @@ function InvoiceCard({row: r, payers, v, nav, slot}: {
                         {r.invoiceDate && r.invoiceDate !== r.serviceDate && <span>· Rechnung <span className="num">{shortDate(r.invoiceDate)}</span></span>}
                     </div>
                     <Link className="provider-link inv-provider" to={invoicePath(r.id)}>{providerName(r)}</Link>
+{r.person.trim() && <div className="muted small">{r.person}</div>}
                     <span className="muted small">{[CATEGORY_LABELS[r.category], r.reference].filter(Boolean).join(" · ") || " "}</span>
                     <div className="inv-amount-row">
                         <span className="inv-amount num">{eur(r.amount)}</span>

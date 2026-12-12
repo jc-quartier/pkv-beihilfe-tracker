@@ -41,6 +41,13 @@ type YearSettingDTO struct {
 	ExpectedPremiumRefund string `json:"expectedPremiumRefund"`
 }
 
+// PersonDTO ist eine behandelte Person mit eigenem Bemessungssatz.
+type PersonDTO struct {
+	Name     string `json:"name"`
+	Beihilfe string `json:"beihilfe"`
+	PKV      string `json:"pkv"`
+}
+
 // AliasDTO maps a name on refund documents to a provider name.
 type AliasDTO struct {
 	From string `json:"from"`
@@ -61,6 +68,7 @@ type SettingsDTO struct {
 	Coverage         []CoverageDTO     `json:"coverage"`
 	Years            []YearSettingDTO  `json:"years"`
 	Aliases          []AliasDTO        `json:"aliases"`
+	Personen         []PersonDTO       `json:"personen"`
 	RefundLayouts    []RefundLayoutDTO `json:"refundLayouts"`
 	ClarifyTolerance string            `json:"clarifyTolerance"`
 	Pflege           bool              `json:"pflege"`
@@ -86,7 +94,7 @@ type PflegeStammDTO struct {
 }
 
 func settingsDTO(s *model.Settings) SettingsDTO {
-	d := SettingsDTO{Pflege: s.Pflege, PflegeStamm: PflegeStammDTO(s.PflegeStamm), Payers: []PayerDTO{}, Coverage: []CoverageDTO{}, Years: []YearSettingDTO{}, Aliases: []AliasDTO{},
+	d := SettingsDTO{Personen: personenDTO(s.Personen), Pflege: s.Pflege, PflegeStamm: PflegeStammDTO(s.PflegeStamm), Payers: []PayerDTO{}, Coverage: []CoverageDTO{}, Years: []YearSettingDTO{}, Aliases: []AliasDTO{},
 		RefundLayouts: []RefundLayoutDTO{}, ClarifyTolerance: s.Tolerance().String()}
 	for _, l := range s.RefundLayouts {
 		d.RefundLayouts = append(d.RefundLayouts, RefundLayoutDTO(l))
@@ -147,7 +155,7 @@ func settingsFromDTO(d SettingsDTO) (model.Settings, error) {
 			errs = append(errs, err.Error())
 		}
 	}
-	s := model.Settings{Pflege: d.Pflege, PflegeStamm: model.PflegeStammdaten(d.PflegeStamm)}
+	s := model.Settings{Personen: personenFromDTO(d.Personen), Pflege: d.Pflege, PflegeStamm: model.PflegeStammdaten(d.PflegeStamm)}
 	taken := map[string]bool{}
 	for _, p := range d.Payers {
 		if p.ID != "" {
@@ -373,4 +381,44 @@ func (s *Service) Setup(d SetupDTO) (StatusDTO, error) {
 	}
 	data.Settings = saved
 	return s.status(), nil
+}
+
+// personenDTO bringt die Sätze der Personen in die Form der Oberfläche.
+func personenDTO(personen []model.Person) []PersonDTO {
+	out := make([]PersonDTO, 0, len(personen))
+	for _, p := range personen {
+		d := PersonDTO{Name: p.Name}
+		if r, ok := p.Shares["beihilfe"]; ok {
+			d.Beihilfe = fmtRate(r)
+		}
+		if r, ok := p.Shares["pkv"]; ok {
+			d.PKV = fmtRate(r)
+		}
+		out = append(out, d)
+	}
+	return out
+}
+
+// personenFromDTO setzt die Sätze der Personen, leere Sätze bleiben weg.
+func personenFromDTO(personen []PersonDTO) []model.Person {
+	out := make([]model.Person, 0, len(personen))
+	for _, p := range personen {
+		if strings.TrimSpace(p.Name) == "" {
+			continue
+		}
+		shares := map[string]money.Rate{}
+		for _, eintrag := range []struct {
+			payer string
+			wert  string
+		}{{"beihilfe", p.Beihilfe}, {"pkv", p.PKV}} {
+			if strings.TrimSpace(eintrag.wert) == "" {
+				continue
+			}
+			if r, err := parseRate(eintrag.payer, eintrag.wert); err == nil {
+				shares[eintrag.payer] = r
+			}
+		}
+		out = append(out, model.Person{Name: strings.TrimSpace(p.Name), Shares: shares})
+	}
+	return out
 }

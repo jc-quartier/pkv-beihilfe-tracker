@@ -17,7 +17,7 @@ export function claimView(payerId: string, payerName: string, kind: string, patc
 
 export function invoiceRow(id: string, provider: string, patch: Partial<InvoiceRowDTO> = {}): InvoiceRowDTO {
     return {
-        id, provider, category: "arzt", reference: "", invoiceDate: "2026-03-14", serviceDate: "2026-03-03", year: 2026,
+        id, provider, person: "", category: "arzt", reference: "", invoiceDate: "2026-03-14", serviceDate: "2026-03-03", year: 2026,
         amount: "286.40", paid: noMark, due: "", expected: "286.40", actual: "0.00", ownShare: "286.40", owed: "286.40", settled: false,
         warnings: [], note: "", attachments: 0,
         claims: [claimView("bh", "Beihilfe", "beihilfe"), claimView("pkv", "Muster PKV", "pkv")],
@@ -33,7 +33,7 @@ export const payers: PayerDTO[] = [
 export const settings: SettingsDTO = {
     payers,
     coverage: [{from: "2023-01-01", shares: [{payerId: "bh", rate: "70"}, {payerId: "pkv", rate: "30"}]}],
-    years: [], aliases: [], refundLayouts: [], pflege: false, pflegeStamm: {beihilfeName: '', beihilfeVorname: '', personalnummer: '', pflegeName: '', pflegeVorname: '', ersatzName: '', ersatzAnschrift: '', ersatzGeburt: ''}, clarifyTolerance: "1.00",
+    years: [], aliases: [], personen: [], refundLayouts: [], pflege: false, pflegeStamm: {beihilfeName: '', beihilfeVorname: '', personalnummer: '', pflegeName: '', pflegeVorname: '', ersatzName: '', ersatzAnschrift: '', ersatzGeburt: ''}, clarifyTolerance: "1.00",
 };
 
 /** A long list of invoices ("Praxis 1" …). */

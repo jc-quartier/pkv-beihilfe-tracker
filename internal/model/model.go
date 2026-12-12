@@ -59,6 +59,13 @@ type Share struct {
 	Rate    money.Rate `json:"rate"`
 }
 
+// Person ist eine behandelte Person mit ihrem eigenen Bemessungssatz. Fehlt
+// sie, gelten die Anteile aus dem Zeitraum.
+type Person struct {
+	Name   string                `json:"name"`
+	Shares map[string]money.Rate `json:"shares,omitempty"`
+}
+
 // CoveragePeriod applies from From until the next period starts. The share
 // that counts is the one at the date of treatment (§ 46 Abs. 1 BBhV).
 type CoveragePeriod struct {
@@ -100,6 +107,7 @@ type Settings struct {
 	Coverage         []CoveragePeriod `json:"coverage"`
 	Years            []YearSetting    `json:"years,omitempty"`
 	Aliases          []Alias          `json:"aliases,omitempty"`
+	Personen         []Person         `json:"personen,omitempty"`
 	RefundLayouts    []RefundLayout   `json:"refundLayouts,omitempty"`
 	ClarifyTolerance money.Cents      `json:"clarifyTolerance,omitzero"`
 	// Pflege schaltet die Pflege-Seite frei (Pflegegeld, Verhinderungs- und
@@ -321,6 +329,8 @@ type Invoice struct {
 	IBAN      string   `json:"iban,omitempty"`      // from the GiroCode
 	Reference string   `json:"reference,omitempty"` // invoice number / Verwendungszweck
 	Category  Category `json:"category,omitempty"`
+	// Person ist die behandelte Person; sie bestimmt den Bemessungssatz.
+	Person string `json:"person,omitempty"`
 
 	InvoiceDate civil.Date `json:"invoiceDate,omitzero"`
 	ServiceFrom civil.Date `json:"serviceFrom,omitzero"`
@@ -517,4 +527,20 @@ func NewID(now time.Time) string {
 	var b [4]byte
 	_, _ = rand.Read(b[:]) // never fails since Go 1.24
 	return now.Format("20060102") + "-" + hex.EncodeToString(b[:])
+}
+
+// ShareOfPerson ist wie ShareOf, bevorzugt aber den Satz der Person. Kennt die
+// Person keinen eigenen Satz (oder ist sie leer), gilt der Zeitraum.
+func (s *Settings) ShareOfPerson(payerID string, d civil.Date, person string) money.Rate {
+	if person != "" {
+		for _, p := range s.Personen {
+			if p.Name != person {
+				continue
+			}
+			if rate, ok := p.Shares[payerID]; ok {
+				return rate
+			}
+		}
+	}
+	return s.ShareOf(payerID, d)
 }

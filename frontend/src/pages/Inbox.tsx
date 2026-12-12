@@ -709,7 +709,7 @@ function PageStrip({item, onChanged, edited}: {item: InboxItemDTO; onChanged: ()
 
 function emptyDraft(): InvoiceDTO {
     const m = {done: false, date: "", note: ""};
-    return {id: "", provider: "", payee: "", iban: "", reference: "", category: "", invoiceDate: "", serviceFrom: "", serviceTo: "",
+    return {id: "", provider: "", payee: "", iban: "", reference: "", person: "", category: "", invoiceDate: "", serviceFrom: "", serviceTo: "",
         serviceYear: 0, amount: "", due: "", paid: m, claims: [], attachments: [], note: ""};
 }
 

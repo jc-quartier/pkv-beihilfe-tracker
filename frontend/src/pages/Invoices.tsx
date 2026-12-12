@@ -103,7 +103,7 @@ export default function Invoices() {
 
     const q = query.trim().toLowerCase();
     const visible = rows.filter(r => matchesFilter(r, filter) &&
-        (!q || `${r.provider} ${r.reference} ${r.note}`.toLowerCase().includes(q)));
+        (!q || `${r.provider} ${r.person} ${r.reference} ${r.note}`.toLowerCase().includes(q)));
 
     async function change(ch: MarkChangeDTO) {
         try {
